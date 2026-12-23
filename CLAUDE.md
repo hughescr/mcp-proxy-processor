@@ -2,48 +2,9 @@
 
 ## Tooling Expectations
 
-- **Tools before terminal:** prefer Claude's MCP tools (e.g., `Glob`, `Grep`, `Read`) before falling back to shell commands.
-- **Editing:** use `insert_{before|after}_symbol` and `replace_symbol_body` when possible for TypeScript, and `Edit` for other file types or for more complex edits - basing the edits off symbols can help keep files well-organized.
 - **Bun-first workflow:** invoke project scripts via `bun`/`bunx`; avoid `npm`/`npx`.
-- **Watchers via MCP:** manage development watchers with the Tmux MCP server (`list_windows`, `run_command`, `get_output` tools). Do not run `tsc`, or `bun test`, etc. directly in the Bash tool.
-- **TypeScript workflow:** For multi-file edits, start `tsc --watch` in a tmux window, make edits, then check watcher output. For single-file iteration, use `typescript_diagnostics` for quick feedback.
-- **Lint enforcement:** the Claude settings run ESLint automatically after each edit—review output and fix issues immediately.
-- **CRITICAL: Zero tolerance for lint issues:** ALL ESLint output must be fixed, including warnings. "Style preferences" are NOT optional. The goal is always 0 errors, 0 warnings. Never dismiss warnings as "just style preferences."
-
-## MCP DevTools
-
-Powerful code navigation and analysis tools via the DevTools MCP server:
-
-### Code Navigation & Understanding
-- **`get_symbols_overview`**: Get high-level file structure before diving into details
-- **`find_symbol`**: Find symbols by name pattern with LSP kind filtering (classes, functions, etc.)
-- **`find_referencing_symbols`**: Find all references to a symbol
-- **`typescript_diagnostics`**: Check TypeScript errors/warnings for a specific file
-
-### Code Editing
-- **`insert_before_symbol`**: Insert code before a symbol definition
-- **`insert_after_symbol`**: Insert code after a symbol definition
-- **`replace_symbol_body`**: Replace a symbol's body (function, class, etc.)
-
-### Library Documentation
-- **`resolve-library-id`**: Resolve library name to Context7-compatible ID
-- **`get-library-docs`**: Fetch up-to-date documentation for libraries
-
-### NPM Package Tools
-- **`search-npm-packages`**: Search NPM registry
-- **`get-npm-package-details`**: Get package metadata and details
-- **`list-npm-package-versions`**: List all available versions
-
-**Recommended workflow**: `get_symbols_overview` → `find_symbol` → edit/read → `typescript_diagnostics`
-
-## MCP Search Tools
-
-Web search capabilities via the Search MCP server:
-
-- **`ai_search`**: Perplexity AI-powered search with reasoning and citations - ideal for current information, documentation lookups, and research questions
-- **`web_search`**: Brave web search with query operators (`site:`, `filetype:`, `lang:`, etc.) - ideal for targeted web searches
-
-Use these tools for up-to-date information beyond Claude's knowledge cutoff, library documentation, best practices, and technical research.
+- **Lint enforcement:** a hook in `.claude/settings.json` runs ESLint with `--fix` after each edit. Review its output and fix issues immediately.
+- **Zero tolerance for lint issues:** fix ALL ESLint output, warnings included. The goal is always 0 errors, 0 warnings. Never dismiss a warning as "just a style preference".
 
 ## Admin UI Design System
 
@@ -118,25 +79,6 @@ The component automatically:
 - Calculates viewport bounds
 - Shows "N more above/below" indicators
 - Handles keyboard navigation within viewport
-
-## Sub-Agent Orchestration
-
-- Treat Claude Code as a conductor. Delegate implementation work to the appropriate sub-agent (see `~/.claude/agents/*.md`).
-- Handle only coordination, planning, and communication in the primary session; sub-agents perform analysis, coding, and execution.
-- When delegating, remind sub-agents to follow the module guides and monitor tmux watchers.
-
-## Watcher Windows
-
-- Long-lived tmux windows: `tsc-watch`, `test-watch`. Do not close them once started.
-- Check for existing windows before launching new watchers.
-- Temporary windows you create must be cleaned up (Ctrl+C, exit shell).
-
-## Common Pitfalls
-
-- Forgetting to route work through sub-agents.
-- Falling back to raw shell commands when an MCP tool exists.
-- Ignoring ESLint diagnostics emitted by the post-edit hook.
-- Running tests or checkers outside the watcher workflow.
 
 # Engineering playbook
 
